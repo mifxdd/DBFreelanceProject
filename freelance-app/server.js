@@ -13,7 +13,7 @@ app.use(express.json());
 app.use(express.urlencoded({ extended: true }));
 
 const db = require("./app/models");
-db.sequelize.sync()
+db.sequelize.sync({ force: true })
   .then(() => {
     console.log("Synced db.");
   })
@@ -26,6 +26,8 @@ app.get("/", (req, res) => {
 });
 
 require("./app/routes/category.routes.js")(app);
+require("./app/routes/client.routes.js")(app);
+require("./app/routes/project.routes.js")(app);
 
 const PORT = process.env.NODE_DOCKER_PORT || 8080;
 app.listen(PORT, () => {
