@@ -1,25 +1,37 @@
 ﻿require("dotenv").config();
 const express = require("express");
 const cors = require("cors");
+const swaggerUi = require("swagger-ui-express");
+const swaggerJsDoc = require("swagger-jsdoc");
 
 const app = express();
 
-var corsOptions = {
-  origin: "http://localhost:8081"
-};
-
-app.use(cors(corsOptions));
+app.use(cors({ origin: "http://localhost:8081" }));
 app.use(express.json());
 app.use(express.urlencoded({ extended: true }));
 
+const PORT = process.env.NODE_DOCKER_PORT || 8080;
+
+const swaggerOptions = {
+  swaggerDefinition: {
+    openapi: "3.0.0",
+    info: {
+      title: "Freelance-APP API",
+      version: "1.0.0",
+      description: "API documentation for freelance-app"
+    },
+    servers: [{ url: "http://localhost:6868" }]
+  },
+  apis: ["./app/routes/*.routes.js"]
+};
+
+const swaggerDocs = swaggerJsDoc(swaggerOptions);
+app.use("/api-docs", swaggerUi.serve, swaggerUi.setup(swaggerDocs));
+
 const db = require("./app/models");
-db.sequelize.sync({ force: true })
-  .then(() => {
-    console.log("Synced db.");
-  })
-  .catch((err) => {
-    console.log("Failed to sync db: " + err.message);
-  });
+db.sequelize.sync()
+  .then(() => console.log("Synced db."))
+  .catch((err) => console.log("Failed to sync db: " + err.message));
 
 app.get("/", (req, res) => {
   res.json({ message: "Welcome to freelance-app application." });
@@ -29,7 +41,6 @@ require("./app/routes/category.routes.js")(app);
 require("./app/routes/client.routes.js")(app);
 require("./app/routes/project.routes.js")(app);
 
-const PORT = process.env.NODE_DOCKER_PORT || 8080;
 app.listen(PORT, () => {
   console.log(`Server is running on port ${PORT}.`);
 });

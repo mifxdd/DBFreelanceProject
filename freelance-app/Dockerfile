@@ -1,4 +1,4 @@
-﻿FROM node:18.18-alpine
+﻿FROM node:20-alpine
 
 WORKDIR /freelance-app
 COPY package.json .
